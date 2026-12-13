@@ -263,6 +263,16 @@ cmd('ui', 'discard')
 run_scheduled()
 check(not UI.is_open() and not settings.Drop:contains("Oracle's Cap") and count_calls('drop') == 0, '//tr ui discard throws the change away')
 
+-- The Discard button: closes at once with no changes, asks first with changes
+cmd('ui'); click('discard')
+check(not UI.is_open(), 'Discard with no changes closes right away')
+cmd('ui'); click('s2'); click('h_Drop')
+click('discard')
+check(UI.is_open() and UI.widget('discard').label:text() == 'Sure?', 'Discard with changes asks for a second click')
+click('discard')
+run_scheduled()
+check(not UI.is_open() and not settings.Drop:contains("Oracle's Cap") and count_calls('drop') == 0, 'second click closes without saving')
+
 -- Logging out with the window open throws changes away too
 cmd('ui'); click('s2'); click('h_Drop')
 fire('logout')

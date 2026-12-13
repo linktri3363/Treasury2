@@ -34,7 +34,8 @@ The bottom box tells you how many changes are waiting. It also warns you in red 
 
 - **Close** (the X button, or `//tr ui` again): saves everything
 - **Undo:** steps back one change at a time
-- `//tr ui discard`: closes the window and throws all the changes away
+- **Discard:** closes the window and throws all the changes away. If you have unsaved changes, click it a second time to confirm
+- `//tr ui discard`: the same as the Discard button, typed
 - Logging out or unloading Treasury while the window is open also throws the changes away. Nothing is ever saved behind your back.
 
 ### Settings in the window

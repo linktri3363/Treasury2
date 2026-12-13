@@ -270,6 +270,7 @@ local function build()
 	add('o_delay', x, Y_OPTS, 58, ROW_H, {color = C.slot}); x = x + 58 + 2
 	add('o_delay_p', x, Y_OPTS, 22, ROW_H, {text = '+', on_click = function() change_delay(0.5) end})
 	add('undo', W - PAD - 70, Y_OPTS, 70, ROW_H, {text = 'Undo', on_click = undo})
+	add('discard', W - PAD - 70 - GAP - 84, Y_OPTS, 84, ROW_H, {text = 'Discard', on_click = function() UI.discard_button() end})
 
 	-- Source tabs
 	x = X_SRC
@@ -339,7 +340,7 @@ local function build()
 
 	add('help', PAD, Y_HELP, W - 2 * PAD, HELP_H, {color = C.help, size = fs - 1, visible = help_visible, text =
 		DIM .. ui.wrap('Click an item on the left, then a Lot, Pass or Drop column to add it. Click an item in a column to take it off.\n' ..
-		'Nothing is saved until you close this window (X or //tr ui). Undo steps back. //tr ui discard closes without saving.\n' ..
+		'Nothing is saved until you close this window (X or //tr ui). Undo steps back. Discard closes without saving.\n' ..
 		'Lot beats Pass and Drop. AutoDrop throws away Drop items in your inventory. Search takes text or wildcards * ? |',
 		ui.chars(W - 2 * PAD, fs - 1), 3)})
 end
@@ -485,10 +486,11 @@ render = function()
 		'clr_Lot', 'clr_Pass', 'clr_Drop', 'lotall', 'clearall'}) do
 		win:set_color(by_id[id], win:hover_color(by_id[id]))
 	end
-	for _, id in ipairs({'passall', 'done'}) do
+	local BUTTON_TEXT = {passall = 'Pass All', done = 'Done', discard = 'Discard'}
+	for _, id in ipairs({'passall', 'done', 'discard'}) do
 		local armed = state.confirm and state.confirm.id == id and os.clock() - state.confirm.t < 4
 		win:set_color(by_id[id], armed and C.confirm or win:hover_color(by_id[id]))
-		by_id[id].label:text(armed and 'Sure?' or (id == 'passall' and 'Pass All' or 'Done'))
+		by_id[id].label:text(armed and 'Sure?' or BUTTON_TEXT[id])
 	end
 	win:set_color(by_id.undo, stg:can_undo() and win:hover_color(by_id.undo) or C.disabled)
 
@@ -531,7 +533,7 @@ render = function()
 	line1 = line1 or (DIM .. 'Click an item on the left, then click the Lot, Pass or Drop column.')
 
 	local line2 = pending > 0
-		and (GOLD .. pending .. ' unsaved change' .. (pending == 1 and '' or 's') .. DIM .. ' - saved when you close this window.  Undo steps back.  //tr ui discard throws them away.')
+		and (GOLD .. pending .. ' unsaved change' .. (pending == 1 and '' or 's') .. DIM .. ' - saved when you close this window.  Undo steps back.  Discard throws them away.')
 		or (DIM .. 'No changes yet. Changes are only saved when you close this window.')
 	local warn = warnings(final)
 	local line3 = #warn > 0 and (RED .. table.concat(warn, '  |  ')) or ''
@@ -586,6 +588,18 @@ function UI.discard(reason)
 	win:close()
 	stg:reset()
 	ctx.msg((reason or 'Discarded') .. ': ' .. (n > 0 and (n .. ' unsaved change(s) thrown away.') or 'nothing was changed.'))
+end
+
+-- The Discard button: closes without saving. With unsaved changes it needs a second click.
+function UI.discard_button()
+	if stg:pending() > 0 and not (state.confirm and state.confirm.id == 'discard' and os.clock() - state.confirm.t < 4) then
+		state.confirm = {id = 'discard', t = os.clock()}
+		note(GOLD .. 'Click Discard again within 4 seconds to close WITHOUT saving your changes.')
+		render()
+		return
+	end
+	state.confirm = nil
+	UI.discard('Discarded')
 end
 
 function UI.toggle() if state.open then UI.close() else UI.open() end end

@@ -1,56 +1,138 @@
-# Treasury
+# Treasury2
 
-An addon that manages the treasure pool for you and keeps your inventory clean of unwanted items. It does three things:
-1. It lots/passes on items in the treasure pool based on per-character rules as defined in the settings file
-2. It automatically stacks items in your inventory after it changes, if enabled
-3. If automatically drops unwanted items from your inventory, if enabled
+Treasury manages the treasure pool for you and keeps your inventory clean. It does three things:
+1. It lots or passes on items in the treasure pool, using your Lot, Pass and Drop lists
+2. It stacks items in your inventory after it changes (AutoStack)
+3. It drops unwanted items from your inventory (AutoDrop)
 
-### Commands
+Treasury2 is Ihina's Treasury with an in-game window and some safety fixes. All the old commands still work.
 
-Note:
-All commands can be shortened to `//tr`. `lot` and `pass` can be shortened to `l` and `p` respectively. `add` and `remove` can be shortened to `a` or `+` and `r` or `-` respectively.
+## The window
 
-`//treasuy lot|pass|drop add|remove [global] <name>`
+Type `//tr ui` to open it.
 
-This will add to or remove from the lot list, pass list or drop list all items matching `name`. `name` can contain standard Windower wildcards (`*`, `?`, `|`). It will add those for the current character only, unless `global` is specified, in which case it will add it for all characters.
+- **Left side:** the items you can pick from. There are four tabs:
+  - **Inventory:** what you are carrying
+  - **Pool:** what is in the treasure pool right now
+  - **Groups:** Treasury's keyword groups (crystals, seals, geodes and so on)
+  - **Search:** every item in the game. Type part of a name, or use wildcards `*` `?` `|` just like `//tr lot add`. A wildcard search also gives you an "All N matches" row
+- **Right side:** your Lot, Pass and Drop lists.
 
-There are a few special key words for `name`:
-* `crystals` matches all crystal items (excluding HQ synthing crystals)
-* `geodes` matches all geode items (NQ)
-* `avatarites` matches all geode items (HQ)
-* `currency` matches all Dynamis currency (all three tiers of all three kinds)
-* `seals` matches the standard seals found in the field (BS, KS, KC, HKC, SKC)
-* `detritus` matches Swart Astral Detritus and Murky Astral Detritus
-* `heroism` matches Heroism Crystal and Heroism Aggregate
-* `moldy` matches all Moldy weapons and neck items from Dynamis Divergence
-* `dynad` matches all three card types, all three medal types, and the crafting materials from Dynamis Divergence
-* `papers` matches all shards and all void items from Dynamis Divergence
-* `pool` matches your current treasure pool
+To **add** an item: click it on the left, then click the Lot, Pass or Drop column. Right-click cancels.
+To **take an item off** a list: click it in that column. Click it again to keep it.
 
-'//treasury lot|pass|drop clear|list`
+Item tags on the left show which lists an item is on: **L**ot, **P**ass, **D**rop.
+A gold `!` means an item is on Lot and also on Pass or Drop. Lot wins.
 
-This will either clear the specified list (for the current character only) or list all items on the specified list.
+### Nothing is saved until you close the window
 
-`//treasury lotall|passall`
+Every change waits until you close the window. Pending changes have colors:
+- green `+` means the item is new on that list
+- red `-` means the item is leaving that list
 
-Lots/passes on all items currently in the pool
+The bottom box tells you how many changes are waiting. It also warns you in red about anything closing will do right away, like dropping an item from your inventory or passing on something in the pool.
 
-`//treasury done`
+- **Close** (the X button, or `//tr ui` again): saves everything
+- **Undo:** steps back one change at a time
+- `//tr ui discard`: closes the window and throws all the changes away
+- Logging out or unloading Treasury while the window is open also throws the changes away. Nothing is ever saved behind your back.
 
-Passes on all items currently in the pool that have not been lotted or passed yet. Equivalent to the in-game 'Done' menu command.
+### Settings in the window
 
-`//treasury clearall`
+| Button | What it does |
+|---|---|
+| AutoDrop | Drop items on your Drop list from your inventory |
+| AutoStack | Stack items in your inventory after it changes |
+| Verbose | Say in chat each time Treasury lots, passes or drops |
+| Delay - / + | Wait a random time (half to all of this many seconds) before each lot, pass or drop |
+| Clear (under a list) | Take everything off that list |
+| Clear All | Take everything off all three lists |
+| Send to alts | When you close, also send your list changes to your other characters that are logged in (like `global`) |
+| All characters | When you close, make this character's lists and settings the ones **every** character uses (like `//tr save`). This replaces your other characters' own lists |
 
-Clears all character-specific settings (it will keep global settings)
+These are saved when you close the window too.
 
-`//treasury delay <value>`
+**Lot All, Pass All and Done** act on the treasure pool right away, because the pool won't wait. Pass All and Done ask you to click a second time first.
 
-Sets the delay that should pass before lotting/passing/dropping items, in seconds. It will lot/pass/drop items in a random time interval between half the value specified and the full value. I.e. if you specify 5 seconds it will lot/pass/drop between 2.5 seconds and 5 seconds randomly.
+## Commands
 
-`//treasury <autodrop|autostack|verbose> [on|off]`
+All commands can start with `//treasury` or `//tr`. `lot`, `pass` and `drop` can be shortened to `l`, `p` and `d`. `add` and `remove` can be shortened to `a` or `+` and `r` or `-`.
 
-Sets the provided setting to true or false. If neither is provided, it toggles the current setting.
+`//tr ui` opens or closes the window. Closing saves.
 
-`//treasury save`
+`//tr ui discard` closes the window without saving.
 
-Saves the current character's settings for all characters.
+`//tr lot|pass|drop add|remove [global] <name>`
+
+Adds or removes all items matching `name`. `name` can use Windower wildcards (`*`, `?`, `|`). It changes the current character's lists. With `global`, it also sends the change to your other characters that are logged in on this computer.
+
+These keywords work for `name`:
+* `crystals`: all crystals (not the HQ synthesis crystals)
+* `geodes`: all NQ geodes
+* `avatarites`: all HQ geodes
+* `currency`: all Dynamis currency (all three tiers of all three kinds)
+* `seals`: Beastmen's and Kindred's seals and crests
+* `detritus`: Swart Astral Detritus and Murky Astral Detritus
+* `heroism`: Heroism Crystal and Heroism Aggregate
+* `moldy`: all moldy weapons and neck items from Dynamis Divergence
+* `dynad`: all three card types, all three medal types, and the crafting materials from Dynamis Divergence
+* `papers`: all shards and all void items from Dynamis Divergence
+* `pool`: everything in the treasure pool right now
+
+`//tr lot|pass|drop clear|list`
+
+Clears that list for this character, or shows what is on it.
+
+`//tr lotall|passall`
+
+Lots or passes on everything in the pool.
+
+`//tr done`
+
+Passes on everything in the pool you haven't lotted or passed yet, like the in-game "Done" menu command.
+
+`//tr clearall`
+
+Clears this character's Lot, Pass and Drop lists.
+
+`//tr delay <seconds>`
+
+Waits a random time before each lot, pass or drop: between half the number and the full number. `//tr delay 4` waits 2 to 4 seconds.
+
+`//tr autodrop|autostack|verbose [on|off]`
+
+Turns the setting on or off. Leave off `on|off` to switch it.
+
+`//tr save`
+
+Makes this character's settings the settings for **all** characters. This replaces every other character's own lists.
+
+## Rules Treasury follows
+
+- An item on the Lot list is always lotted, never passed, and never auto-dropped, even if it's also on Pass or Drop.
+- Items on the Drop list are passed in the pool. With AutoDrop on, they are also dropped from your inventory.
+- Treasury only lots when you have at least 2 free inventory slots.
+- With a delay, Treasury checks the item again just before it acts. If the pool slot or inventory slot now holds a different item, it does nothing.
+
+## What changed from Treasury 1.2.1.1
+
+- New in-game window (`//tr ui`) that saves only when you close it
+- Delayed lots, passes and drops can no longer hit the wrong item. Before, a pool slot could be refilled, or the inventory could be sorted, while the delay ran, and Treasury would act on whatever was in that slot
+- AutoDrop never drops an item that's on your Lot list
+- `//tr delay` is now saved (before, it was lost when Treasury reloaded)
+- `//tr autodrop yes` (or any value other than on/off) no longer breaks the setting
+- `global` is described correctly: it reaches your other characters that are **logged in**, not every character
+- Item-flag warnings: the window marks Rare and Ex items in red
+
+## Tests
+
+`pip install lupa`, then from this folder:
+```
+python tests/run.py tests/test_staging.lua
+python tests/run.py tests/test_engine.lua <path to Windower's addons/libs folder>
+```
+The engine test runs the real `Treasury.lua` with Windower's own libraries and a pretend game.
+
+## Credits
+
+Treasury by Ihina (Windower, BSD license; see the end of `Treasury.lua`). Window, staging and fixes by Linktri @ Asura. The window uses [LinkUI](https://github.com/linktri3363/LinkUI) 1.2.0.

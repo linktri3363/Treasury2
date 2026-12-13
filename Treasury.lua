@@ -1,6 +1,6 @@
 _addon.name = 'Treasury'
-_addon.author = 'Ihina'
-_addon.version = '1.2.1.1'
+_addon.author = 'Ihina; window and fixes by Linktri'
+_addon.version = '2.0.0'
 _addon.commands = {'treasury', 'tr'}
 
 res = require('resources')
@@ -8,8 +8,13 @@ config = require('config')
 packets = require('packets')
 require('logger')
 
+local GROUPS = require('groups')
+local Staging = require('staging')
+local UI = require('ui')
+
 local MIN_TREASURE_SLOT_INDEX = 0
 local MAX_TREASURE_SLOT_INDEX = 9
+local LISTS = {'Lot', 'Pass', 'Drop'}
 
 defaults = {}
 defaults.Pass = S{}
@@ -19,6 +24,11 @@ defaults.AutoDrop = false
 defaults.AutoStack = true
 defaults.Delay = 0
 defaults.Verbose = false
+defaults.ui = {}
+defaults.ui.pos = {x = 220, y = 160}
+defaults.ui.font = 'Consolas'
+defaults.ui.font_size = 10
+defaults.ui.show_help = true
 
 settings = config.load(defaults)
 
@@ -51,11 +61,17 @@ local extract_ids = function(settings_table, key)
     local valid = settings_table[key]:filter(function(name)
         local found = all_ids[name:lower()] ~= nil
         if not found then
-            print('Treasury: Item "%s" not found in %s list.':format(name, key))
+            print(('Treasury: Item "%s" not found in %s list.'):format(name, key))
         end
         return found
     end)
     return flatten(valid:map(table.get+{all_ids} .. string.lower))
+end
+
+local function rebuild_codes()
+    code.pass = extract_ids(settings, 'Pass')
+    code.lot = extract_ids(settings, 'Lot')
+    code.drop = extract_ids(settings, 'Drop')
 end
 
 config.register(settings, function(settings_table)
@@ -95,7 +111,7 @@ inventory_id = res.bags:with('english', 'Inventory').id
 
 function lotpassdrop(command1, command2, ids)
     local action = command1:lower()
-    names = ids:map(table.get-{'name'} .. table.get+{res.items})
+    local names = ids:map(table.get-{'name'} .. table.get+{res.items})
     if command2 == 'add' then
         log('Adding to ' .. action .. ' list:', names)
         code[action] = code[action] + ids
@@ -107,19 +123,56 @@ function lotpassdrop(command1, command2, ids)
     end
 
     settings:save()
-    force_check(command1 == 'Drop')
+    force_check()
 end
 
-function act(action, output, id, ...)
-    if settings.Verbose then
-        log('%s %s':format(output, res.items[id].name:color(258)))
+--------------------------------------------------------------------------------------------------
+-- Lotting, passing and dropping.
+-- Each action is checked again at the moment it runs (after the random delay), so a delayed action
+-- never hits the wrong item: a treasure slot can be refilled by a new item, and an inventory slot
+-- can hold something else after a sort, while the delay is running.
+--------------------------------------------------------------------------------------------------
+local queued = {}
+
+local function wanted_drop(id)
+    -- An item on the Lot list is never dropped, even if it's also on the Drop list
+    return settings.AutoDrop and code.drop:contains(id) and not code.lot:contains(id)
+end
+
+local function run_action(kind, id, index)
+    queued[kind .. ':' .. index] = nil
+
+    if kind == 'drop' then
+        local item = windower.ffxi.get_items(inventory_id, index)
+        if not (item and item.id == id and item.status == 0 and wanted_drop(id)) then return end
+        if settings.Verbose then log(('Dropping %s'):format(res.items[id].name:color(258))) end
+        windower.ffxi.drop_item(index, item.count)
+        return
     end
-    windower.ffxi[action]:prepare(...):schedule((math.random() + 1) / 2 * settings.Delay)
+
+    local treasure = windower.ffxi.get_items('treasure')
+    local slot = treasure and treasure[index]
+    if not (slot and slot.item_id == id) then return end
+
+    if kind == 'lot' then
+        if not code.lot:contains(id) then return end
+        local inventory = windower.ffxi.get_items(inventory_id)
+        if inventory.max - inventory.count <= 1 then return end
+        if settings.Verbose then log(('Lotting %s'):format(res.items[id].name:color(258))) end
+        windower.ffxi.lot_item(index)
+    else
+        if code.lot:contains(id) or not (code.pass:contains(id) or code.drop:contains(id)) then return end
+        if settings.Verbose then log(('Passing %s'):format(res.items[id].name:color(258))) end
+        windower.ffxi.pass_item(index)
+    end
 end
 
-pass = act+{'pass_item', 'Passing'}
-lot = act+{'lot_item', 'Lotting'}
-drop = act+{'drop_item', 'Dropping'}
+local function act(kind, id, index)
+    local key = kind .. ':' .. index
+    if queued[key] then return end
+    queued[key] = true
+    coroutine.schedule(function() run_action(kind, id, index) end, (math.random() + 1) / 2 * (tonumber(settings.Delay) or 0))
+end
 
 function force_check()
     local items = windower.ffxi.get_items()
@@ -132,8 +185,8 @@ function force_check()
     -- Check inventory for unwanted items
     if settings.AutoDrop then
         for index, item in pairs(items.inventory) do
-            if type(item) == 'table' and code.drop:contains(item.id) and item.status == 0 then
-                drop(item.id, index, item.count)
+            if type(item) == 'table' and wanted_drop(item.id) and item.status == 0 then
+                act('drop', item.id, index)
             end
         end
     end
@@ -141,11 +194,11 @@ end
 
 function check(slot_index, item_id)
     if (code.drop:contains(item_id) or code.pass:contains(item_id)) and not code.lot:contains(item_id) then
-        pass(item_id, slot_index)
+        act('pass', item_id, slot_index)
     elseif code.lot:contains(item_id) then
         local inventory = windower.ffxi.get_items(inventory_id)
         if inventory.max - inventory.count > 1 then
-            lot(item_id, slot_index)
+            act('lot', item_id, slot_index)
         end
     end
 end
@@ -153,40 +206,10 @@ end
 function find_id(name)
     if name == 'pool' then
         return pool_ids()
-
-    elseif name == 'seals' then
-        return S{1126, 1127, 2955, 2956, 2957}
-
-    elseif name == 'currency' then
-        return S{1449, 1450, 1451, 1452, 1453, 1454, 1455, 1456, 1457}
-
-    elseif name == 'geodes' then
-        return S{3297, 3298, 3299, 3300, 3301, 3302, 3303, 3304}
-
-    elseif name == 'avatarites' then
-        return S{3520, 3521, 3522, 3523, 3524, 3525, 3526, 3527}
-
-    elseif name == 'crystals' then
-        return S{4096, 4097, 4098, 4099, 4100, 4101, 4102, 4103}
-
-    elseif name == 'detritus' then
-        return S{9875, 9876}
-
-    elseif name == 'heroism' then
-        return S{9877, 9878}
-
-    elseif name == 'moldy' then
-        return S{9773, 9830, 9831, 9832, 9833, 9834, 9835, 9836, 9837, 9838, 9839, 9840, 9841, 9843, 9868, 9869, 9870, 9871, 9872, 9873, 9874}
-
-    elseif name == 'dynad' then
-        return S{9538, 9539, 9540, 9541, 9542, 9543, 9844, 9845}
-
-    elseif name == 'papers' then
-        return S{9544, 9545, 9546, 9547, 9548, 9549, 9550, 9551, 9552, 9553, 9554, 9555, 9556, 9557, 9558, 9559, 9560, 9561, 9562, 9563, 9564, 9565, 9566, 9567, 9568, 9569, 9570, 9571, 9572, 9573, 9574, 9575, 9576, 9577, 9578, 9579, 9580, 9581, 9582, 9583, 9584, 9585, 9586, 9587, 9588, 9589, 9590, 9591, 9592, 9593, 9594, 9595, 9596, 9597, 9598, 9599, 9600, 9601, 9602, 9603, 9604, 9605, 9606, 9607, 9608, 9609, 9610, 9611, 9612, 9613, 9614, 9615, 9616, 9617, 9618, 9619, 9620, 9621, 9622, 9623, 9624, 9625, 9626, 9627, 9628, 9629, 9630, 9631, 9632, 9633, 9634, 9635, 9636, 9637, 9638, 9639, 9640, 9641, 9642, 9643, 9644, 9645, 9646, 9647, 9648, 9649, 9650, 9651, 9652, 9653, 9654, 9655, 9656, 9657, 9658, 9659, 9660, 9661, 9662, 9663, 9664, 9665, 9666, 9667, 9668, 9669, 9670, 9671, 9672, 9673, 9674, 9675, 9676, 9677, 9678, 9679, 9680, 9681, 9682, 9683, 9684, 9685, 9686, 9687, 9688, 9689, 9690, 9691, 9692, 9693, 9694, 9695, 9696, 9697, 9698, 9699, 9700, 9701, 9702, 9703, 9704, 9705, 9706, 9707, 9708, 9709, 9710, 9711, 9712, 9713, 9714, 9715, 9716, 9717, 9718, 9719, 9720, 9721, 9722, 9723, 9724, 9725, 9726, 9727, 9728, 9729, 9730, 9731, 9732, 9733, 9734, 9735, 9736, 9737, 9738, 9739, 9740, 9741, 9742, 9743, 9744, 9745, 9746, 9747, 9748, 9749, 9750, 9751, 9752, 9753, 9754, 9755, 9756, 9757, 9758, 9759, 9760, 9761, 9762, 9763}
-
+    elseif GROUPS.by_key[name] then
+        return S(GROUPS.by_key[name].ids)
     else
         return flatten(S(all_ids:key_filter(windower.wc_match-{name})))
-
     end
 end
 
@@ -194,10 +217,10 @@ function pool_ids()
     return S(T(windower.ffxi.get_items('treasure')):map(table.get-{'item_id'}))
 end
 
-stack = function()
+stack = (function()
     local wait_time = 0
 
-    return function()
+    local fn = function()
         if os.clock() - last_stack_time > 2 then
             packets.inject(packets.new('outgoing', 0x03A))
             last_stack_time = os.clock()
@@ -206,10 +229,11 @@ stack = function()
             wait_time = wait_time + 0.45
             stack:schedule(0.5)
         end
-    end:cond(function()
+    end
+    return fn:cond(function()
         return settings.AutoStack
     end)
-end()
+end)()
 
 stack_ids = S{0x01F, 0x020}
 last_stack_time = 0
@@ -217,6 +241,10 @@ windower.register_event('incoming chunk', function(id, data)
     if id == 0x0D2 then
         local treasure = packets.parse('incoming', data)
         check(treasure.Index, treasure.Item)
+        UI.data_changed()
+
+    elseif id == 0x0D3 then
+        UI.data_changed()
 
     elseif stack_ids:contains(id) then
         local chunk = packets.parse('incoming', data)
@@ -225,9 +253,10 @@ windower.register_event('incoming chunk', function(id, data)
         if chunk.Bag ~= inventory_id then
             return
         end
+        UI.data_changed()
 
-        if id == 0x020 and settings.AutoDrop and code.drop:contains(chunk.Item) and chunk.Status == 0 then
-            drop(chunk.Item, chunk.Index, chunk.Count)
+        if id == 0x020 and chunk.Status == 0 and wanted_drop(chunk.Item) then
+            act('drop', chunk.Item, chunk.Index)
         else
             -- Don't need to stack in the other case, as a new inventory packet will come in after the drop anyway
             stack()
@@ -237,15 +266,267 @@ end)
 
 windower.register_event('ipc message', function(msg)
     local args = msg:split(' ')
-    if args:remove(1) == 'treasury' then
-        command1 = args:remove(1)
-        command2 = args:remove(1)
-        lotpassdrop(command1, command2, S(args):map(tonumber))
+    if args:remove(1) ~= 'treasury' then return end
+    local list, op = args:remove(1), args:remove(1)
+    if not (list and S(LISTS):contains(list) and (op == 'add' or op == 'remove')) then return end
+    local ids = S{}
+    for _, a in ipairs(args) do
+        local id = tonumber(a)
+        if id and res.items[id] then ids:add(id) end
     end
+    if ids:empty() then return end
+    lotpassdrop(list, op, ids)
 end)
 
 windower.register_event('load', force_check:cond(table.get-{'logged_in'} .. windower.ffxi.get_info))
 
+--------------------------------------------------------------------------------------------------
+-- Pool commands (used by the typed commands and the window's buttons)
+--------------------------------------------------------------------------------------------------
+local function pool_command(kind)
+    local party = windower.ffxi.get_party()
+    local lots = party and party.p0 and party.p0.lots or {}
+    local treasure = windower.ffxi.get_items('treasure') or {}
+    local n = 0
+    for idx = MIN_TREASURE_SLOT_INDEX, MAX_TREASURE_SLOT_INDEX do
+        if treasure[idx] then
+            if kind == 'done' and lots[idx] == nil then
+                -- Pass if we haven't lotted or passed.
+                windower.ffxi.pass_item(idx); n = n + 1
+            elseif kind == 'passall' and (lots[idx] == nil or type(lots[idx]) == 'number') then
+                -- Pass if we haven't passed (will pass if lotted).
+                windower.ffxi.pass_item(idx); n = n + 1
+            elseif kind == 'lotall' and lots[idx] == nil then
+                -- Lot if we haven't lotted or passed.
+                windower.ffxi.lot_item(idx); n = n + 1
+            end
+        end
+    end
+    return n
+end
+
+local function set_toggle(key, label, value)
+    if value ~= nil then
+        local b = bool_values[value:lower()]
+        if b == nil then
+            error('Use on or off (or leave it blank to toggle).')
+            return
+        end
+        settings[key] = b
+    else
+        settings[key] = not settings[key]
+    end
+    settings:save()
+    log(('%s %s'):format(label, settings[key] and 'enabled' or 'disabled'))
+    if key == 'AutoDrop' and settings.AutoDrop then force_check() end
+end
+
+--------------------------------------------------------------------------------------------------
+-- The window
+--------------------------------------------------------------------------------------------------
+local function item_name(id) return res.items[id] and res.items[id].name end
+
+local function flags_of(id)
+    local item = res.items[id]
+    local f = item and item.flags
+    local has = function(n) return f ~= nil and type(f) == 'table' and (f[n] or (f.contains and f:contains(n))) and true or false end
+    return {rare = has('Rare'), ex = has('Exclusive')}
+end
+
+-- Rows for the Inventory tab: one per item, stacks added together
+local function inventory_rows()
+    local bag = windower.ffxi.get_items(inventory_id)
+    local by_id, rows = {}, {}
+    if bag then
+        for index = 1, bag.max or 80 do
+            local it = bag[index]
+            if type(it) == 'table' and it.id and it.id ~= 0 and res.items[it.id] then
+                local r = by_id[it.id]
+                if not r then
+                    local f = flags_of(it.id)
+                    r = {name = item_name(it.id), id = it.id, count = 0, rare = f.rare, ex = f.ex, equipped = false}
+                    by_id[it.id] = r
+                    rows[#rows + 1] = r
+                end
+                r.count = r.count + (it.count or 1)
+                if it.status ~= 0 then r.equipped = true end
+            end
+        end
+    end
+    table.sort(rows, function(a, b) return a.name:lower() < b.name:lower() end)
+    return rows, bag and bag.count or 0, bag and bag.max or 0
+end
+
+local function pool_rows()
+    local rows = {}
+    local treasure = windower.ffxi.get_items('treasure') or {}
+    for idx = MIN_TREASURE_SLOT_INDEX, MAX_TREASURE_SLOT_INDEX do
+        local t = treasure[idx]
+        if t and t.item_id and res.items[t.item_id] then
+            local f = flags_of(t.item_id)
+            rows[#rows + 1] = {name = item_name(t.item_id), id = t.item_id, slot = idx, rare = f.rare, ex = f.ex}
+        end
+    end
+    return rows
+end
+
+local function group_rows()
+    local rows = {}
+    for _, g in ipairs(GROUPS.list) do
+        local names, seen = {}, {}
+        for _, id in ipairs(g.ids) do
+            local n = item_name(id)
+            if n and not seen[n:lower()] then seen[n:lower()] = true; names[#names + 1] = n end
+        end
+        rows[#rows + 1] = {name = g.label, group = true, names = names, about = g.about, key = g.key}
+    end
+    return rows
+end
+
+-- Search: plain text matches anywhere in the name; text with * ? or | uses Windower wildcards,
+-- exactly like //tr lot add <name>.
+local name_index
+local function search_rows(text)
+    if not name_index then
+        name_index = {}
+        local seen = {}
+        for item in res.items:it() do
+            local l = item.name:lower()
+            if not seen[l] then
+                seen[l] = true
+                name_index[#name_index + 1] = {name = item.name, l = l, log = item.name_log:lower(), id = item.id}
+            end
+        end
+        table.sort(name_index, function(a, b) return a.l < b.l end)
+    end
+    local rows = {}
+    text = (text or ''):lower()
+    if #text < 2 then return rows end
+    local wild = text:find('[%*%?|]') ~= nil
+    for _, e in ipairs(name_index) do
+        local hit
+        if wild then hit = windower.wc_match(e.l, text) or windower.wc_match(e.log, text)
+        else hit = e.l:find(text, 1, true) or e.log:find(text, 1, true) end
+        if hit then
+            local f = flags_of(e.id)
+            rows[#rows + 1] = {name = e.name, id = e.id, rare = f.rare, ex = f.ex}
+            if #rows >= 1000 then break end
+        end
+    end
+    return rows
+end
+
+local function item_flags_by_name(name)
+    local ids = all_ids[name:lower()]
+    if not ids then return {rare = false, ex = false} end
+    local out = {rare = false, ex = false}
+    for id in ids:it() do
+        local f = flags_of(id)
+        out.rare = out.rare or f.rare
+        out.ex = out.ex or f.ex
+    end
+    return out
+end
+
+local function saved_list(L)
+    local t = {}
+    for name in settings[L]:it() do t[name] = true end
+    return t
+end
+
+local function saved_opts()
+    return {AutoDrop = settings.AutoDrop, AutoStack = settings.AutoStack, Verbose = settings.Verbose, Delay = tonumber(settings.Delay) or 0}
+end
+
+local function name_ids(name)
+    return all_ids[name:lower()] or S{}
+end
+
+-- Apply everything the window staged. Called when the window closes.
+local function commit(ch)
+    local summary, any = {}, false
+
+    for _, L in ipairs(LISTS) do
+        local c = ch.lists[L]
+        if #c.add > 0 then settings[L] = settings[L] + S(c.add); any = true end
+        if #c.rem > 0 then settings[L] = settings[L] - S(c.rem); any = true end
+        if #c.add > 0 or #c.rem > 0 then
+            summary[#summary + 1] = ('%s +%d -%d'):format(L, #c.add, #c.rem)
+        end
+    end
+    for k, v in pairs(ch.opts) do
+        settings[k] = v
+        any = true
+        summary[#summary + 1] = ('%s %s'):format(k, type(v) == 'boolean' and (v and 'on' or 'off') or tostring(v) .. 's')
+    end
+
+    if not any and not ch.copy_all then
+        log('Window closed. Nothing changed.')
+        return
+    end
+
+    rebuild_codes()
+    settings:save()
+    if #summary > 0 then log('Saved: ' .. table.concat(summary, ', ')) end
+    if #ch.lists.Drop.add > 0 then log('Now on the Drop list:', table.concat(ch.lists.Drop.add, ', ')) end
+
+    if ch.copy_all then
+        config.save(settings, 'all')
+        log('These settings are now used by all your characters.')
+    end
+
+    if ch.global then
+        for _, L in ipairs(LISTS) do
+            for _, op in ipairs({'add', 'rem'}) do
+                local ids = S{}
+                for _, name in ipairs(ch.lists[L][op]) do ids = ids + name_ids(name) end
+                if not ids:empty() then
+                    windower.send_ipc_message(('treasury %s %s %s'):format(L, op == 'add' and 'add' or 'remove', ids:concat(' ')))
+                end
+            end
+        end
+        log('List changes sent to your other characters that are logged in.')
+    end
+
+    force_check()
+end
+
+UI.init({
+    settings = settings,
+    saved_list = saved_list,
+    saved_opts = saved_opts,
+    inventory = inventory_rows,
+    pool = pool_rows,
+    groups = group_rows,
+    search = search_rows,
+    item_flags = item_flags_by_name,
+    commit = commit,
+    pool_command = pool_command,
+    msg = function(s) log(s) end,
+    Staging = Staging,
+})
+
+windower.register_event('mouse', function(kind, x, y, delta, blocked)
+    if blocked then return end
+    return UI.mouse(kind, x, y, delta)
+end)
+
+windower.register_event('keyboard', function(dik, down, flags, blocked)
+    if blocked then return end
+    return UI.keyboard(dik, down)
+end)
+
+-- Never apply staged changes behind the player's back
+windower.register_event('logout', function()
+    if UI.is_open() then UI.discard('You logged out') end
+end)
+windower.register_event('unload', function()
+    if UI.is_open() then UI.discard('Treasury was unloaded') end
+end)
+
+--------------------------------------------------------------------------------------------------
+-- Commands
+--------------------------------------------------------------------------------------------------
 windower.register_event('addon command', function(command1, command2, ...)
     local args = L{...}
     local global = false
@@ -267,19 +548,20 @@ windower.register_event('addon command', function(command1, command2, ...)
 
             local ids = find_id(name)
             if ids:empty() then
-                error('No items found that match: %s':format(name))
+                error(('No items found that match: %s'):format(name))
                 return
             end
             lotpassdrop(command1, command2, ids)
 
             if global then
-                windower.send_ipc_message('treasury %s %s %s':format(command1, command2, ids:concat(' ')))
+                windower.send_ipc_message(('treasury %s %s %s'):format(command1, command2, ids:concat(' ')))
             end
 
         elseif command2 == 'clear' then
             code[command1:lower()]:clear()
             settings[command1]:clear()
-            config.save(settings)
+            settings:save()
+            log(command1 .. ' list cleared.')
 
         elseif command2 == 'list' then
             log(command1 .. ':')
@@ -289,35 +571,15 @@ windower.register_event('addon command', function(command1, command2, ...)
 
         end
 
-    elseif command1 == 'done' then
-        local lots     = windower.ffxi.get_party().p0.lots
-        local treasure = windower.ffxi.get_items('treasure')
-        for idx=MIN_TREASURE_SLOT_INDEX, MAX_TREASURE_SLOT_INDEX do
-            -- Pass if we haven't lotted or passed.
-            if treasure[idx] and lots[idx] == nil then
-                windower.ffxi.pass_item(idx)
-            end
+    elseif command1 == 'ui' or command1 == 'gui' or command1 == 'window' then
+        if command2 == 'discard' then
+            if UI.is_open() then UI.discard('Discarded') else log('The window is not open.') end
+        else
+            UI.toggle()
         end
 
-    elseif command1 == 'passall' then
-        local lots     = windower.ffxi.get_party().p0.lots
-        local treasure = windower.ffxi.get_items('treasure')
-        for idx=MIN_TREASURE_SLOT_INDEX, MAX_TREASURE_SLOT_INDEX do
-            -- Pass if we haven't passed (will pass if lotted).
-            if treasure[idx] and (lots[idx] == nil or type(lots[idx]) == 'number') then
-                windower.ffxi.pass_item(idx)
-            end
-        end
-
-    elseif command1 == 'lotall' then
-        local lots     = windower.ffxi.get_party().p0.lots
-        local treasure = windower.ffxi.get_items('treasure')
-        for idx=MIN_TREASURE_SLOT_INDEX, MAX_TREASURE_SLOT_INDEX do
-            -- Lot if we haven't lotted or passed.
-            if treasure[idx] and lots[idx] == nil then
-                windower.ffxi.lot_item(idx)
-            end
-        end
+    elseif command1 == 'done' or command1 == 'passall' or command1 == 'lotall' then
+        pool_command(command1)
 
     elseif command1 == 'clearall' then
         code.pass:clear()
@@ -326,55 +588,40 @@ windower.register_event('addon command', function(command1, command2, ...)
         settings.Pass:clear()
         settings.Lot:clear()
         settings.Drop:clear()
-        config.save(settings)
+        settings:save()
+        log('Lot, Pass and Drop lists cleared.')
 
     elseif command1 == 'autodrop' then
-        if command2 then
-            settings.AutoDrop = bool_values[command2:lower()]
-        else
-            settings.AutoDrop = not settings.AutoDrop
-        end
-
-        config.save(settings)
-        log('AutoDrop %s':format(settings.AutoDrop and 'enabled' or 'disabled'))
+        set_toggle('AutoDrop', 'AutoDrop', command2)
 
     elseif command1 == 'autostack' then
-        if command2 then
-            settings.AutoStack = bool_values[command2:lower()]
-        else
-            settings.AutoStack = not settings.AutoStack
-        end
+        set_toggle('AutoStack', 'AutoStack', command2)
 
-        config.save(settings)
-        log('AutoStack %s':format(settings.AutoStack and 'enabled' or 'disabled'))
+    elseif command1 == 'verbose' then
+        set_toggle('Verbose', 'Verbose output', command2)
 
     elseif command1 == 'delay' then
-        if not (command2 and tonumber(command2)) then
+        local d = command2 and tonumber(command2)
+        if not d or d < 0 then
             error('Please specify a value in seconds for the new delay')
             return
         end
 
-        settings.Delay = tonumber(command2)
-        log('Delay set to %f seconds':format(settings.Delay))
-
-    elseif command1 == 'verbose' then
-        if command2 then
-            settings.Verbose = bool_values[command2:lower()]
-        else
-            settings.Verbose = not settings.Verbose
-        end
-
-        config.save(settings)
-        log('Verbose output %s':format(settings.Verbose and 'enabled' or 'disabled'))
+        settings.Delay = d
+        settings:save()
+        log(('Delay set to %.1f seconds'):format(settings.Delay))
 
     elseif command1 == 'save' then
         config.save(settings, 'all')
+        log('These settings are now used by all your characters.')
 
     elseif command1 == 'help' then
-        print('%s v%s':format(_addon.name, _addon.version))
-        print('    \\cs(255,255,255)lot|pass|drop add|remove <name>\\cr - Adds or removes all items matching <name> to the specified list')
+        print(('%s v%s'):format(_addon.name, _addon.version))
+        print('    \\cs(255,255,255)ui\\cr - Opens or closes the Treasury window. Changes are saved when you close it')
+        print('    \\cs(255,255,255)ui discard\\cr - Closes the window and throws away its unsaved changes')
+        print('    \\cs(255,255,255)lot|pass|drop add|remove [global] <name>\\cr - Adds or removes all items matching <name> to the specified list')
         print('    \\cs(255,255,255)lot|pass|drop clear\\cr - Clears the specified list for the current character')
-        print('    \\cs(255,255,255)lot|pass list\\cr - Lists all items on the specified list for the current character')
+        print('    \\cs(255,255,255)lot|pass|drop list\\cr - Lists all items on the specified list for the current character')
         print('    \\cs(255,255,255)lotall|passall\\cr - Lots/Passes all items currently in the pool')
         print('    \\cs(255,255,255)done\\cr - Passes all items currently in the pool that have not been lotted on by the current character')
         print('    \\cs(255,255,255)clearall\\cr - Removes lotting/passing/dropping settings for this character')
@@ -382,6 +629,7 @@ windower.register_event('addon command', function(command1, command2, ...)
         print('    \\cs(255,255,255)verbose [on|off]\\cr - Enables/disables (or toggles) the verbose setting')
         print('    \\cs(255,255,255)autostack [on|off]\\cr - Enables/disables (or toggles) the autostack feature')
         print('    \\cs(255,255,255)delay <value>\\cr - Allows you to change the delay of actions (default: 0)')
+        print('    \\cs(255,255,255)save\\cr - Makes this character\'s settings the settings for ALL characters')
 
     end
 end)

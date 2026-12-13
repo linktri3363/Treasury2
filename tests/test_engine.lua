@@ -1,4 +1,4 @@
--- Runs the real Treasury.lua with Windower's own Lua libraries and a mocked game.
+-- Runs the real Treasury2.lua with Windower's own Lua libraries and a mocked game.
 -- python tests/run.py tests/test_engine.lua <path to Windower's addons/libs folder>
 -- (the libs folder from https://github.com/Windower/Lua, or your Windower/addons/libs)
 local LIBS = ARGS and ARGS[1]
@@ -177,8 +177,8 @@ local function reset() CALLS = {}; CHAT = {}; IPC = {}; SCHEDULED = {} end
 --------------------------------------------------------------------------------------------------
 -- Load
 --------------------------------------------------------------------------------------------------
-local ok, err = pcall(dofile, 'Treasury.lua')
-check(ok, 'Treasury.lua loads with Windower libs: ' .. tostring(err))
+local ok, err = pcall(dofile, 'Treasury2.lua')
+check(ok, 'Treasury2.lua loads with Windower libs: ' .. tostring(err))
 if not ok then print(fails .. ' FAILED') return end
 fire('load')
 run_scheduled()

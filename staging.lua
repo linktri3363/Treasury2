@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------------------------
 -- staging.lua - Holds the window's changes until the window is closed.
 -- Part of Treasury2. Nothing here touches the game or the settings file: the window builds up a
--- list of changes, and Treasury.lua applies them all at once when the window closes.
+-- list of changes, and Treasury2.lua applies them all at once when the window closes.
 --
 -- Changes are kept as "add these / remove these" on top of the saved lists, so a list change made
 -- some other way while the window is open (a typed //tr command, another character's "global" add)

@@ -1,4 +1,4 @@
-_addon.name = 'Treasury'
+_addon.name = 'Treasury2'
 _addon.author = 'Ihina; window and fixes by Linktri'
 _addon.version = '2.0.0'
 _addon.commands = {'treasury', 'tr'}

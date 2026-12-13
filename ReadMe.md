@@ -132,8 +132,8 @@ Makes this character's settings the settings for **all** characters. This replac
 python tests/run.py tests/test_staging.lua
 python tests/run.py tests/test_engine.lua <path to Windower's addons/libs folder>
 ```
-The engine test runs the real `Treasury.lua` with Windower's own libraries and a pretend game.
+The engine test runs the real `Treasury2.lua` with Windower's own libraries and a pretend game.
 
 ## Credits
 
-Treasury by Ihina (Windower, BSD license; see the end of `Treasury.lua`). Window, staging and fixes by Linktri @ Asura. The window uses [LinkUI](https://github.com/linktri3363/LinkUI) 1.2.0.
+Treasury by Ihina (Windower, BSD license; see the end of `Treasury2.lua`). Window, staging and fixes by Linktri @ Asura. The window uses [LinkUI](https://github.com/linktri3363/LinkUI) 1.2.0.

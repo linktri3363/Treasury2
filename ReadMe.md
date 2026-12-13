@@ -14,7 +14,7 @@ Type `//tr ui` to open it.
 - **Left side:** the items you can pick from. There are four tabs:
   - **Inventory:** what you are carrying
   - **Pool:** what is in the treasure pool right now
-  - **Groups:** Treasury's keyword groups (crystals, seals, geodes and so on)
+  - **Groups:** Treasury's keyword groups (crystals, seals, geodes and so on), then the instance presets (see below)
   - **Search:** every item in the game. Type part of a name, or use wildcards `*` `?` `|` just like `//tr lot add`. A wildcard search also gives you an "All N matches" row
 - **Right side:** your Lot, Pass and Drop lists.
 
@@ -23,6 +23,27 @@ To **take an item off** a list: click it in that column. Click it again to keep 
 
 Item tags on the left show which lists an item is on: **L**ot, **P**ass, **D**rop.
 A gold `!` means an item is on Lot and also on Pass or Drop. Lot wins.
+
+### Instance presets
+
+The Groups tab has a preset for each of these, split into item types:
+
+| Preset | Item types |
+|---|---|
+| Omen | Scales, boss gear, Ou (Regal) gear, third floor NM gear, crafting materials |
+| Dynamis | Currency, relic armor, relic armor -1, relic capes/belts/stones, Forgotten items, boss pop items (Odious items, Fiendish Tomes) |
+| Dynamis-Divergence | Cards and medals, shards and voids, moldy weapons and necks, materials |
+| Einherjar | Einherjar abjurations, HNM abjurations, Odin gear, crate materials |
+| Escha / Reisenjima | Zi'Tah gear, Ru'Aun gear, Reisenjima gear, Reisenjima HELM gear, upgrade items, attestations and pulse cells |
+| Vagary | Materials, gear |
+| Delve | Delve I armor, weapons and accessories, boss items; Delve II gear; Airlixirs and yggzi |
+| Nyzul Isle | Armor, vigil weapons, ??? items |
+
+Pick an item type (or the instance name for everything in it), then click Lot, Pass or Drop, just like any other item. Presets never put anything on a list by themselves.
+
+Remember that Treasury's lists work everywhere, not only in that instance. If you put Gold Ingot (from the Einherjar crate materials) on Pass, you will pass Gold Ingots everywhere.
+
+Every item id in the presets was checked against Windower's item list (`python tests/check_presets.py <Windower>/res/items.lua`).
 
 ### Nothing is saved until you close the window
 
@@ -131,6 +152,7 @@ Makes this character's settings the settings for **all** characters. This replac
 ```
 python tests/run.py tests/test_staging.lua
 python tests/run.py tests/test_engine.lua <path to Windower's addons/libs folder>
+python tests/check_presets.py <path to Windower's res/items.lua>
 ```
 The engine test runs the real `Treasury2.lua` with Windower's own libraries and a pretend game.
 

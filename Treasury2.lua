@@ -9,6 +9,7 @@ packets = require('packets')
 require('logger')
 
 local GROUPS = require('groups')
+local PRESETS = require('presets')
 local Staging = require('staging')
 local UI = require('ui')
 
@@ -370,16 +371,36 @@ local function pool_rows()
     return rows
 end
 
-local function group_rows()
-    local rows = {}
-    for _, g in ipairs(GROUPS.list) do
-        local names, seen = {}, {}
-        for _, id in ipairs(g.ids) do
-            local n = item_name(id)
-            if n and not seen[n:lower()] then seen[n:lower()] = true; names[#names + 1] = n end
-        end
-        rows[#rows + 1] = {name = g.label, group = true, names = names, about = g.about, key = g.key}
+local function names_for(ids)
+    local names, seen = {}, {}
+    for _, id in ipairs(ids) do
+        local n = item_name(id)
+        if n and not seen[n:lower()] then seen[n:lower()] = true; names[#names + 1] = n end
     end
+    return names
+end
+
+-- Groups tab: Treasury's keyword groups, then each instance preset (a header row for the whole
+-- instance, then one row per item type)
+local group_cache
+local function group_rows()
+    if group_cache then return group_cache end
+    local rows = {}
+    rows[#rows + 1] = {name = 'Keyword groups', heading = true}
+    for _, g in ipairs(GROUPS.list) do
+        rows[#rows + 1] = {name = g.label, label = '  ' .. g.label, group = true, names = names_for(g.ids), about = g.about, key = g.key}
+    end
+    for _, p in ipairs(PRESETS) do
+        local all = {}
+        for _, g in ipairs(p.groups) do for _, id in ipairs(g.ids) do all[#all + 1] = id end end
+        rows[#rows + 1] = {name = p.name .. ' (everything)', label = p.name, group = true, header = true,
+            names = names_for(all), about = 'Every item in the ' .. p.name .. ' preset'}
+        for _, g in ipairs(p.groups) do
+            rows[#rows + 1] = {name = p.name .. ': ' .. g.label, label = '  ' .. g.label, group = true,
+                names = names_for(g.ids), about = p.name .. ' preset'}
+        end
+    end
+    group_cache = rows
     return rows
 end
 

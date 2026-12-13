@@ -289,7 +289,7 @@ local function build()
 		local y = Y_LIST + (n - 1) * LINE_STEP
 		add('s' .. n, X_SRC, y, SRC_W, LINE_H, {color = C.entry, text_dy = 2, on_click = function()
 			local r = source_rows()[src_sc:get() + n]
-			if r then arm(r) end
+			if r and not r.heading then arm(r) end
 		end})
 		for _, L in ipairs(LISTS) do
 			add(L .. n, X_COL[L], y, COL_W, LINE_H, {color = C.slot, text_dy = 2, on_click = function() click_list_row(L, n) end})
@@ -407,11 +407,14 @@ render = function()
 			local extra = ''
 			if r.group then extra = ' (' .. #r.names .. ')'
 			elseif r.count and r.count > 1 then extra = ' x' .. r.count end
+			local shown = r.label or r.name
 			local room = chars - 4 - #extra
-			local text = (r.group and GOLD or WHITE) .. ui.short(r.name, room) .. DIM .. extra
-			local pad = string.rep(' ', math.max(1, chars - 3 - #ui.short(r.name, room) - #extra))
+			local color = r.heading and DIM or (r.header and WHITE or (r.group and GOLD or WHITE))
+			local text = color .. ui.short(shown, room) .. DIM .. extra
+			local pad = string.rep(' ', math.max(1, chars - 3 - #ui.short(shown, room) - #extra))
 			wdg.label:text(text .. pad .. tags .. '\\cr')
-			local c = same_row(state.armed, r) and C.armed or (win.hovered == wdg.id and C.hover or C.entry)
+			local base = (r.heading or r.header) and C.header or C.entry
+			local c = same_row(state.armed, r) and C.armed or ((win.hovered == wdg.id and not r.heading) and C.hover or base)
 			win:set_color(wdg, c)
 		end
 	end
@@ -429,7 +432,7 @@ render = function()
 	elseif state.tab == 'Pool' then
 		foot = DIM .. (#rows == 0 and 'The treasure pool is empty' or (#rows .. ' item(s) in the treasure pool'))
 	else
-		foot = DIM .. "Treasury's keyword groups (pick one to add them all)"
+		foot = DIM .. 'Keyword groups and instance presets'
 	end
 	by_id.srcfoot.label:text(foot)
 	win:set_color(by_id.srcfoot, (state.tab == 'Search' and win.hovered == 'srcfoot') and C.hover or C.slot)
@@ -508,7 +511,9 @@ render = function()
 		line1 = state.note
 	elseif hs then
 		local r = rows[off + tonumber(hs)]
-		if r then
+		if r and r.heading then
+			line1 = DIM .. 'Pick a group below, then click the Lot, Pass or Drop column.'
+		elseif r then
 			local on = {}
 			for _, L in ipairs(LISTS) do if on_all(final, L, r) then on[#on + 1] = L end end
 			local bits = {}

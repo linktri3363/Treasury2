@@ -314,8 +314,14 @@ check(count_calls('lot') == 2, 'Lot All acts on the first click')
 
 -- Groups and Search tabs
 click('tab3')
-check(UI.widget('s1').label:text():find('Crystals'), 'Groups tab lists keyword groups')
-click('s1'); click('h_Lot')
+check(UI.widget('s1').label:text():find('Keyword groups'), 'Groups tab starts with a heading')
+click('s1')
+check(UI.state().armed == nil, 'a heading row cannot be picked')
+check(UI.widget('s2').label:text():find('Crystals'), 'Groups tab lists keyword groups')
+local omen
+for n = 1, 18 do if UI.widget('s' .. n).label:text():find('Omen') then omen = n end end
+check(omen ~= nil, 'instance presets are listed (Omen)')
+click('s2'); click('h_Lot')
 check(UI.staging():state('Lot', 'Fire Crystal') == 'added' and UI.staging():state('Lot', 'Ice Crystal') == 'added', 'a group adds all its items')
 click('tab4')
 check(UI.input:active(), 'Search tab starts typing')

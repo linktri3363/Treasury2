@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------------------------
 -- presets.lua - Instance presets for the window's Groups tab. Generated: every id was checked against
 -- Windower's item resources. Sources: bg-wiki (Omen, Dynamis, Divergence, Einherjar, Vagary, Delve,
--- Nyzul, Escha Zi'Tah), cross-checked lists for Escha Ru'Aun and Reisenjima gear.
+-- Nyzul, Salvage, Escha Zi'Tah), cross-checked lists for Escha Ru'Aun and Reisenjima gear.
 -- Each instance is split into item types; pick one and send it to Lot, Pass or Drop. Nothing is placed
 -- on a list automatically.
 --------------------------------------------------------------------------------------------------
@@ -173,6 +173,23 @@ return {
 			3974, 3975, 3976, 6026, 6027, 6028, 6029, 6030, 6031, 6032, 6033, 6034, 6035, 6036, 6037, 6038,
 			6039, 6040, 6242, 6243, 6244, 6245, 6246, 6247, 6248, 6249, 6250, 6251, 6252, 6253, 6254, 6255,
 			6256}},
+	}},
+	{name = "Salvage", groups = {
+		-- Enyo's Brstplate, Enyo's Gauntlets, Enyo's Cuisses, Enyo's Leggings, ...
+		{label = "Ares' (WAR PLD DRK DRG)", ids = {
+			14547, 14962, 15626, 15712, 16085, 14548, 14963, 15627, 15713, 16086, 14549, 14964, 15628, 15714, 16087}},
+		-- Njord's Jerkin, Njord's Gloves, Njord's Trousers, Njord's Ledelsens, ...
+		{label = "Skadi's (THF BST RNG COR)", ids = {
+			14551, 14966, 15630, 15716, 16089, 14552, 14967, 15631, 15717, 16090, 14553, 14968, 15632, 15718, 16091}},
+		-- Hoshikazu Gi, Hoshikazu Tekko, Hoshikazu Hakama, H.kazu Kyahan, ...
+		{label = "Usukane (MNK SAM NIN PUP)", ids = {
+			14555, 14970, 15634, 15720, 16093, 14556, 14971, 15635, 15721, 16094, 14557, 14972, 15636, 15722, 16095}},
+		-- Anu's Doublet, Anu's Gages, Anu's Brais, Anu's Gaiters, ...
+		{label = "Marduk's (WHM BRD SMN)", ids = {
+			14559, 14974, 15638, 15724, 16097, 14560, 14975, 15639, 15725, 16098, 14561, 14976, 15640, 15726, 16099}},
+		-- Nemain's Robe, Nemain's Cuffs, Nemain's Slops, Nemain's Sabots, ...
+		{label = "Morrigan's (BLM RDM BLU)", ids = {
+			14563, 14978, 15642, 15728, 16101, 14564, 14979, 15643, 15729, 16102, 14565, 14980, 15644, 15730, 16103}},
 	}},
 	{name = "Nyzul Isle", groups = {
 		-- Askar Zucchetto, Askar Korazin, Askar Manopolas, Askar Dirs, ...

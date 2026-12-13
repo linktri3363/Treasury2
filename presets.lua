@@ -190,6 +190,9 @@ return {
 		-- Nemain's Robe, Nemain's Cuffs, Nemain's Slops, Nemain's Sabots, ...
 		{label = "Morrigan's (BLM RDM BLU)", ids = {
 			14563, 14978, 15642, 15728, 16101, 14564, 14979, 15643, 15729, 16102, 14565, 14980, 15644, 15730, 16103}},
+		-- Alexandrite
+		{label = "Alexandrite", ids = {
+			2488}},
 	}},
 	{name = "Nyzul Isle", groups = {
 		-- Askar Zucchetto, Askar Korazin, Askar Manopolas, Askar Dirs, ...

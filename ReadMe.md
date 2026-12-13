@@ -37,7 +37,7 @@ The Groups tab has a preset for each of these, split into item types:
 | Escha / Reisenjima | Zi'Tah gear, Ru'Aun gear, Reisenjima gear, Reisenjima HELM gear, upgrade items, attestations and pulse cells |
 | Vagary | Materials, gear |
 | Delve | Delve I armor, weapons and accessories, boss items; Delve II gear; Airlixirs and yggzi |
-| Salvage | The level 15/25/35 armor components for each set: Ares', Skadi's, Usukane, Marduk's, Morrigan's (cells are left out; Cellvage handles those) |
+| Salvage | The level 15/25/35 armor components for each set: Ares', Skadi's, Usukane, Marduk's, Morrigan's, plus Alexandrite (cells are left out; Cellvage handles those) |
 | Nyzul Isle | Armor, vigil weapons, ??? items |
 
 Pick an item type (or the instance name for everything in it), then click Lot, Pass or Drop, just like any other item. Presets never put anything on a list by themselves.

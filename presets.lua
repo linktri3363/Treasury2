@@ -1,28 +1,44 @@
 --------------------------------------------------------------------------------------------------
 -- presets.lua - Instance presets for the window's Groups tab. Generated: every id was checked against
--- Windower's item resources. Sources: bg-wiki (Omen, Dynamis, Divergence, Vagary, Nyzul, Salvage);
--- Escha/Reisenjima from bg-wiki's Escha Rewards table (boss by boss); Delve from bg-wiki's Delve I and
--- Delve II Rewards; Einherjar from bg-wiki's Einherjar and wing chamber pages.
--- Each instance is split into item types; pick one and send it to Lot, Pass or Drop. Nothing is placed
--- on a list automatically.
+-- Windower's item resources. Every list was checked against bg-wiki (Dec 2026): Omen Rewards, the
+-- Dynamis zone pages, Dynamis - Divergence, Escha Rewards, Vagary, Delve I/II Rewards, Einherjar and
+-- its wing pages, Salvage Armor, Nyzul Isle Investigation.
+-- Each instance is split into bosses or item types; pick one and send it to Lot, Pass or Drop.
+-- Nothing is placed on a list automatically.
 --------------------------------------------------------------------------------------------------
 return {
 	{name = "Omen", groups = {
-		-- Fu's Scale, Kyou's Scale, Kei's Scale, Gin's Scale, ...
-		{label = "Scales", ids = {
-			9307, 9306, 9305, 9304, 9303}},
-		-- Nisroch Jerkin, Niqmaddu Ring, Shulmanu Collar, Udug Jacket, ...
-		{label = "Boss gear", ids = {
-			25789, 26185, 26026, 25788, 26083, 26027, 26419, 25787, 26082, 25786, 26187, 22280, 25785, 26186, 22212}},
+		-- Fu's Scale, Gin's Scale, Kei's Scale, Kin's Scale, ...
+		{label = "All scales", ids = {
+			9307, 9304, 9305, 9303, 9306}},
+		-- Nisroch Jerkin, Niqmaddu Ring, Shulmanu Collar, Fu's Scale, ...
+		{label = "Fu", ids = {
+			25789, 26185, 26026, 9307, 4081}},
+		-- Ashera Harness, Dingir Ring, Yamarang, Gin's Scale, ...
+		{label = "Gin", ids = {
+			25786, 26187, 22280, 9304, 4079}},
+		-- Ammurapi Shield, Shamash Robe, Lugalbanda Earring, Kei's Scale, ...
+		{label = "Kei", ids = {
+			26419, 25787, 26082, 9305, 4080}},
+		-- Dagon Breast., Ilabrat Ring, Utu Grip, Kin's Scale, ...
+		{label = "Kin", ids = {
+			25785, 26186, 22212, 9303, 4077}},
+		-- Udug Jacket, Enmerkar Earring, Iskur Gorget, Kyou's Scale, ...
+		{label = "Kyou", ids = {
+			25788, 26083, 26027, 9306, 4078}},
 		-- Regal Cpt. Gloves, Regal Cuffs, Regal Gauntlets, Regal Gloves, ...
-		{label = "Ou (Regal) gear", ids = {
-			25825, 25827, 25824, 25826, 26342, 26085, 21396, 26038, 26191}},
-		-- Adapa Shield, Adad Amulet, Knobkierrie, Nusku Shield, ...
-		{label = "Third floor NM gear", ids = {
-			26420, 26028, 22281, 26421, 26029, 26084, 22213, 26030, 26188, 26031, 26339}},
-		-- Moonbow Steel, Moonbow Cloth, Moonbow Leather, Moonbow Urushi, ...
-		{label = "Crafting materials", ids = {
-			4077, 4078, 4079, 4080, 4081, 4082, 4074, 4075, 4076}},
+		{label = "Ou", ids = {
+			25825, 25827, 25824, 25826, 26342, 26085, 21396, 26038, 26191, 9307, 9304, 9305, 9303, 9306, 4078, 4079,
+			4077, 4081, 4080, 4082}},
+		-- Adapa Shield, Adad Amulet, Knobkierrie, Thought Crystal
+		{label = "Glassy Thinker (floor 3)", ids = {
+			26420, 26028, 22281, 4074}},
+		-- Nusku Shield, Anu Torque, Sherida Earring, Hope Crystal
+		{label = "Glassy Craver (floor 3)", ids = {
+			26421, 26029, 26084, 4075}},
+		-- Enki Strap, Erra Pendant, Kishar Ring, Fulfillment Crystal
+		{label = "Glassy Gorger (floor 3)", ids = {
+			22213, 26030, 26188, 4076}},
 	}},
 	{name = "Dynamis", groups = {
 		-- T. Whiteshell, L. Jadeshell, R. Stripeshell, O. Bronzepiece, ...
@@ -53,12 +69,63 @@ return {
 		-- Frgtn. Thought, Forgotten Hope, Forgotten Touch, Frgtn. Journey, ...
 		{label = "Forgotten items", ids = {
 			3493, 3494, 3495, 3496, 3497}},
-		-- Deluder's Fortune, Ornate Goad, Odious Scale, Odious Leather, ...
-		{label = "Boss pop items", ids = {
-			3362, 3365, 3380, 3381, 3382, 3383, 3384, 3385, 3386, 3387, 3388, 3389, 3390, 3391, 3392, 3393,
-			3394, 3395, 3396, 3397, 3398, 3399, 3400, 3401, 3402, 3403, 3404, 3405, 3406, 3407, 3408, 3409,
-			3410, 3411, 3412, 3413, 3414, 3415, 3416, 3417, 3418, 3419, 3420, 3421, 3422, 3423, 3424, 3425,
-			3426, 3427, 3428, 3429, 3430, 3431, 3432, 3433}},
+		-- Hydra Salade, Hydra Haubert, Hydra Moufles, Hydra Brayettes, ...
+		{label = "Hydra armor (Tavnazia)", ids = {
+			15262, 14517, 14926, 15597, 15682, 15261, 14516, 14925, 15596, 15681, 15260, 14515, 14924, 15595, 15680, 15263,
+			14518, 14927, 15598, 15683}},
+		-- Relic Bhuj, Relic Gun, Relic Lance, Relic Axe, ...
+		{label = "Base relic weapons", ids = {
+			18290, 18332, 18296, 18284, 18278, 18302, 1466, 18266, 18320, 18272, 18260, 18344, 18338, 15066, 18326, 18308,
+			18314}},
+		-- Sparkling Stone, Infinity Core, Fresh Orc Liver, Mtl. Beastcoin, ...
+		{label = "Misc. items", ids = {
+			1470, 1474, 1519, 749, 1516, 748, 1517, 1469, 1521, 1518, 1464, 1520, 1589, 4248, 4249}},
+		-- Barbaric Bijou, Fiendish Tome (1), Fiendish Tome (2), Fiendish Tome (3), ...
+		{label = "San d'Oria NMs", ids = {
+			3353, 3404, 3405, 3406, 3407, 3408, 3380, 3381, 3382, 3383, 11772, 10972, 11773, 10973, 19790, 11774,
+			11816}},
+		-- Steelwall Bijou, Fiendish Tome (6), Fiendish Tome (7), Fiendish Tome (8), ...
+		{label = "Bastok NMs", ids = {
+			3354, 3409, 3410, 3411, 3412, 3413, 3384, 3385, 3386, 3387, 11775, 11776, 17358, 19767, 18519, 11670,
+			11817}},
+		-- Divine Bijou, Fiendish Tome (11), Fiendish Tome (12), Fiendish Tome (13), ...
+		{label = "Windurst NMs", ids = {
+			3355, 3414, 3415, 3416, 3417, 3418, 3388, 3389, 3390, 3391, 11671, 11030, 11672, 10932, 19295, 10933,
+			11818}},
+		-- Roving Bijou, Fiendish Tome (16), Fiendish Tome (17), Fiendish Tome (18), ...
+		{label = "Jeuno NMs", ids = {
+			3356, 3419, 3420, 3421, 3422, 3423, 3392, 3393, 3394, 3395, 10974, 19762, 11031, 11032, 19141, 18811,
+			11819}},
+		-- Leering Bijou, Fiendish Tome (21), Fiendish Tome (22), Fiendish Tome (23), ...
+		{label = "Beaucedine NMs", ids = {
+			3357, 3424, 3425, 3426, 3427, 3428, 3396, 3397, 3398, 3399, 3363, 3359, 3361, 3360, 3362, 11456,
+			11820, 11918, 11821, 11919, 18623, 19763}},
+		-- Atst. of Bravery, Atst. of Fortitude, Atst. of Virtue, Atst. of Force, ...
+		{label = "Beaucedine attestations", ids = {
+			1560, 1563, 1567, 1561, 1558, 1559, 1821, 1556, 1570, 1564, 1557, 1566, 1569, 1568, 1562, 1565}},
+		-- Shrouded Bijou, Fiendish Tome (26), Fiendish Tome (27), Fiendish Tome (28), ...
+		{label = "Xarcabard NMs", ids = {
+			3358, 3429, 3430, 3431, 3432, 3433, 3400, 3401, 3402, 3403, 14646, 13658, 11777, 19764, 11673, 19765,
+			17669, 10975, 11674, 18903}},
+		-- Intricate Goad, Intricate Fragment, Ornate Goad, Ornate Fragment, ...
+		{label = "Xarcabard goads, fragments", ids = {
+			3367, 1574, 3365, 1572, 3369, 1576, 3377, 1585, 3374, 1581, 3378, 1584, 3372, 1579, 3364, 1571,
+			3376, 1583, 3366, 1573, 3370, 1577, 3379, 1822, 3371, 1578, 3375, 1582, 3368, 1575, 3373, 1580}},
+		-- Odorless Fungus, Absorbent Moss, Redolent Root, Creeper's Juju, ...
+		{label = "Valkurm NMs", ids = {
+			5895, 5896, 5897, 3456, 3460, 3461, 3462, 3470, 3471, 3472, 3473, 10817, 10943, 17069, 10754, 10755,
+			10940}},
+		-- Cagebeast Blood, Shadescale Femur, Shadescale Talon, Shadescale Heart, ...
+		{label = "Buburimu NMs", ids = {
+			5902, 5899, 5900, 5901, 5898, 3457, 3464, 3465, 3466, 3463, 3474, 3475, 3476, 3477, 3478, 10984,
+			11923, 18541, 10941, 10818, 10757, 10756}},
+		-- Perforated Wing, Sea Monk Venom, Undying Moiety, Undying Juju, ...
+		{label = "Qufim NMs", ids = {
+			5904, 5903, 5905, 3458, 3468, 3467, 3469, 3479, 3480, 3481, 3482, 10942, 10983, 19738, 10759, 10758,
+			11461}},
+		-- Herald's Juju, Fnd. Tome II (14), Fnd. Tome II (15), Fnd. Tome II (16), ...
+		{label = "Tavnazia NMs", ids = {
+			3459, 3483, 3484, 3485, 3486, 10760, 10761, 10944, 11924}},
 	}},
 	{name = "Dynamis-Divergence", groups = {
 		-- Rusted I. Card, Beastmen's Medal, Black. I. Card, Kindred's Medal, ...
@@ -80,13 +147,6 @@ return {
 			9720, 9721, 9722, 9723, 9724, 9725, 9726, 9727, 9728, 9729, 9730, 9731, 9732, 9733, 9734, 9735,
 			9736, 9737, 9738, 9739, 9740, 9741, 9742, 9743, 9744, 9745, 9746, 9747, 9748, 9749, 9750, 9751,
 			9752, 9753, 9754, 9755, 9756, 9757, 9758, 9759, 9760, 9761, 9762, 9763}},
-		-- Moldy Bolt, Moldy Weapon, Moldy Dagger, Moldy Sword, ...
-		{label = "Moldy weapons and necks", ids = {
-			9773, 9830, 9831, 9832, 9833, 9834, 9835, 9836, 9837, 9838, 9839, 9840, 9841, 9843, 9868, 9869,
-			9870, 9871, 9872, 9873, 9874}},
-		-- Ratnaraj, Relic Adaman
-		{label = "Materials", ids = {
-			9844, 9845}},
 	}},
 	{name = "Einherjar", groups = {
 		-- P.Abjuration: Hd., P.Abjuration: Bd., P.Abjuration: Hn., P.Abjuration: Lg., ...
@@ -407,14 +467,24 @@ return {
 			3840, 3841, 3842, 3843, 3844, 3845, 3846, 3847, 3848, 3849, 3850, 3851, 3852}},
 	}},
 	{name = "Vagary", groups = {
-		-- Codex of Etchings, Etched Memory, Defiant Sweat, Plovid Effluvium, ...
-		{label = "Materials", ids = {
-			6367, 9009, 9007, 9002, 9003, 9005, 9004, 9064, 9063, 9062, 9061}},
-		-- Famine Sash, Feast Hose, Focal Orb, Limbo Trousers, ...
-		{label = "Gear", ids = {
-			28422, 27223, 21345, 27222, 9006, 20986, 27506, 28323, 20610, 26874, 18826, 27221, 27592, 20715, 27044, 28421,
-			20756, 21221, 26721, 27507, 20900, 28483, 20855, 27220, 21161, 27096, 26945, 28479, 28478, 26790, 28418, 20605,
-			26944}},
+		-- Defiant Sweat, Defiant Scarf, Achiuchikapu, Defiant Collar, ...
+		{label = "Palloritus", ids = {
+			9007, 9006, 20986, 27506, 28323, 20610}},
+		-- Macuil Horn, Macuil Plating, Acclimator, Crusher Gauntlets, ...
+		{label = "Putraxia", ids = {
+			9005, 9004, 20715, 27044, 28421, 20756}},
+		-- Plovid Effluvium, Plovid Flesh, Cryptic Earring, Devivifier, ...
+		{label = "Rancibus", ids = {
+			9002, 9003, 28483, 20855, 27220, 21161}},
+		-- Tartarian Chain, Tartarian Soul, Count's Cuffs, Count's Garb, ...
+		{label = "Perfidien", ids = {
+			9064, 9063, 27096, 26945, 28479, 28478}},
+		-- Dark Matter, Hades' Claw, Befouled Crown, Incarnation Sash, ...
+		{label = "Plouton", ids = {
+			9062, 9061, 26790, 28418, 20605, 26944}},
+		-- Codex of Etchings, Etched Memory, Famine Sash, Feast Hose, ...
+		{label = "Gate mobs", ids = {
+			6367, 9009, 28422, 27223, 21345, 27222, 26874, 18826, 27221, 27592, 21221, 26721, 27507, 20900}},
 	}},
 	{name = "Delve", groups = {
 		-- Bokwus Circlet, Bokwus Robe, Bokwus Gloves, Bokwus Slops, ...

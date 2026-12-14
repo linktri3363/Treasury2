@@ -30,15 +30,15 @@ The Groups tab has a preset for each of these, split into item types:
 
 | Preset | Item types |
 |---|---|
-| Omen | Scales, boss gear, Ou (Regal) gear, third floor NM gear, crafting materials |
-| Dynamis | Currency, relic armor, relic armor -1, relic capes/belts/stones, Forgotten items, boss pop items (Odious items, Fiendish Tomes) |
-| Dynamis-Divergence | Cards and medals, shards and voids, moldy weapons and necks, materials |
+| Omen | All scales, then one row per boss: Fu, Gin, Kei, Kin, Kyou, Ou, and the three third-floor Glassy NMs |
+| Dynamis | Currency, relic armor, relic armor -1, relic capes/belts/stones, Forgotten items, Hydra armor, base relic weapons, misc. items, then one row per zone with its NM drops (bijous, Odious items, Fiendish Tomes, Oneiros/Mujin/Demonry/Archon gear and so on), Beaucedine attestations, Xarcabard goads and fragments |
+| Dynamis-Divergence | Cards and medals, shards and voids (moldy weapons and crystals come from Aurix, not the pool, so they aren't here; the `moldy` and `dynad` keyword groups still have them) |
 | Einherjar | Einherjar abjurations, HNM abjurations, Odin gear, chamber boss items, crate materials |
 | Escha - Zi'Tah | One row per Geas Fete boss (T1, T2, T3) and HELM boss, with that boss's drops |
 | Escha - Ru'Aun | One row per Geas Fete boss with its gear and abjurations: T1, T2, T3, the Ark Angels, the five Heavenly Beasts and all eleven Warders |
 | Reisenjima | One row per Geas Fete boss (T1, T2, T3) and per HELM boss (Teles, Zerde, Vinipata, Schah, Albumen, Onychophora, Erinys) |
 | Escha extras | Eschalixirs, Ethereal Incense, Ayapec's Shell, Beitetsu, Riftcinder, Riftborn Boulder; attestations and pulse cells |
-| Vagary | Materials, gear |
+| Vagary | One row per boss: Palloritus, Putraxia, Rancibus, Perfidien, Plouton, plus the gate mobs |
 | Delve | Delve I and Delve II armor, weapons and accessories, and boss items; Airlixirs and yggzi |
 | Salvage | The level 15/25/35 armor components for each set: Ares', Skadi's, Usukane, Marduk's, Morrigan's, plus Alexandrite (cells are left out; Cellvage handles those) |
 | Nyzul Isle | Armor, vigil weapons, ??? items |
@@ -47,7 +47,7 @@ Pick an item type (or the instance name for everything in it), then click Lot, P
 
 Remember that Treasury's lists work everywhere, not only in that instance. If you put Gold Ingot (from the Einherjar crate materials) on Pass, you will pass Gold Ingots everywhere.
 
-The Escha, Delve and Einherjar lists come straight from bg-wiki's reward pages. Every item id in the presets was checked against Windower's item list (`python tests/check_presets.py <Windower>/res/items.lua`).
+Every preset was checked against bg-wiki's own pages. Every item id in the presets was checked against Windower's item list (`python tests/check_presets.py <Windower>/res/items.lua`).
 
 ### Nothing is saved until you close the window
 

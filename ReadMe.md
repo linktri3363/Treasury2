@@ -33,13 +33,13 @@ The Groups tab has a preset for each of these, split into item types:
 | Omen | Scales, boss gear, Ou (Regal) gear, third floor NM gear, crafting materials |
 | Dynamis | Currency, relic armor, relic armor -1, relic capes/belts/stones, Forgotten items, boss pop items (Odious items, Fiendish Tomes) |
 | Dynamis-Divergence | Cards and medals, shards and voids, moldy weapons and necks, materials |
-| Einherjar | Einherjar abjurations, HNM abjurations, Odin gear, crate materials |
-| Escha - Zi'Tah | One row per Geas Fete boss (T1, T2, T3) with that boss's drops, plus the other Zi'Tah NMs (Abyssdiver, Jester Malatrix and so on) |
-| Escha - Ru'Aun | One row per Geas Fete boss: T1, T2, the Ark Angels and the four gods (T3), Kouryu, Warder of Courage |
+| Einherjar | Einherjar abjurations, HNM abjurations, Odin gear, chamber boss items, crate materials |
+| Escha - Zi'Tah | One row per Geas Fete boss (T1, T2, T3) and HELM boss, with that boss's drops |
+| Escha - Ru'Aun | One row per Geas Fete boss with its gear and abjurations: T1, T2, T3, the Ark Angels, the five Heavenly Beasts and all eleven Warders |
 | Reisenjima | One row per Geas Fete boss (T1, T2, T3) and per HELM boss (Teles, Zerde, Vinipata, Schah, Albumen, Onychophora, Erinys) |
 | Escha extras | Eschalixirs, Ethereal Incense, Ayapec's Shell, Beitetsu, Riftcinder, Riftborn Boulder; attestations and pulse cells |
 | Vagary | Materials, gear |
-| Delve | Delve I armor, weapons and accessories, boss items; Delve II gear; Airlixirs and yggzi |
+| Delve | Delve I and Delve II armor, weapons and accessories, and boss items; Airlixirs and yggzi |
 | Salvage | The level 15/25/35 armor components for each set: Ares', Skadi's, Usukane, Marduk's, Morrigan's, plus Alexandrite (cells are left out; Cellvage handles those) |
 | Nyzul Isle | Armor, vigil weapons, ??? items |
 
@@ -47,7 +47,7 @@ Pick an item type (or the instance name for everything in it), then click Lot, P
 
 Remember that Treasury's lists work everywhere, not only in that instance. If you put Gold Ingot (from the Einherjar crate materials) on Pass, you will pass Gold Ingots everywhere.
 
-Every item id in the presets was checked against Windower's item list (`python tests/check_presets.py <Windower>/res/items.lua`).
+The Escha, Delve and Einherjar lists come straight from bg-wiki's reward pages. Every item id in the presets was checked against Windower's item list (`python tests/check_presets.py <Windower>/res/items.lua`).
 
 ### Nothing is saved until you close the window
 

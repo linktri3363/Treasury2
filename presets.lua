@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------------------------
 -- presets.lua - Instance presets for the window's Groups tab. Generated: every id was checked against
 -- Windower's item resources. Sources: bg-wiki (Omen, Dynamis, Divergence, Einherjar, Vagary, Delve,
--- Nyzul, Salvage, Escha Zi'Tah), cross-checked lists for Escha Ru'Aun and Reisenjima gear.
+-- Nyzul, Salvage). Escha/Reisenjima: per-boss Geas Fete tables, spot-checked boss by boss on bg-wiki.
 -- Each instance is split into item types; pick one and send it to Lot, Pass or Drop. Nothing is placed
 -- on a list automatically.
 --------------------------------------------------------------------------------------------------
@@ -102,37 +102,271 @@ return {
 		{label = "Crate materials", ids = {
 			813, 883, 5565, 886, 745, 5564, 686, 685, 746, 2275}},
 	}},
-	{name = "Escha / Reisenjima", groups = {
-		-- Naga Tekko, Pursuer's Gaiters, Clemency Grip, Eschite Helm, ...
-		{label = "Zi'Tah tier 1 gear", ids = {
-			27099, 27461, 21413, 26791, 26947, 27284, 26796, 22250, 27097, 26952, 27459, 27512, 27282, 27102, 28474, 26794,
-			27552, 27287, 26950, 27457, 27462, 26792, 27606, 27100, 28416, 26948, 26797, 27285, 26953, 27098, 27460, 21414,
-			26795, 27103, 27283, 22251, 27458, 27513, 26951, 27288, 27101, 26793, 27463, 28475, 27553, 27286, 26949, 21349,
-			27993}},
-		-- Nibiru Sainti, Nibiru Bow, Nibiru Sickle, Thauma. Cape, ...
-		{label = "Zi'Tah tier 2-3 gear", ids = {
-			20524, 21216, 20895, 27607, 20600, 20939, 21273, 28417, 20710, 28476, 20983, 27642, 27554, 21699, 21399, 21031,
-			20801, 21092, 21415, 20848, 21156, 22252, 21034, 27230, 20806, 27636, 27409, 27560, 26714, 26872, 27605, 26958,
-			20847, 27104, 27464, 27289, 27511, 20938, 26963, 28415, 27783, 20523, 28477, 26960, 22253, 26959, 27514, 26961,
-			27555, 26962, 26942}},
-		-- Albin Bane, Reti Pendant, Petrov Ring, Diemer Gorget, ...
-		{label = "Ru'Aun gear", ids = {
-			21390, 27521, 10772, 27522, 21410, 27611, 27612, 27523, 22262, 27534, 28408, 27535, 28409, 27613, 10773, 27536,
-			27537, 22263, 21411, 10774, 28410, 22264, 27524, 26160, 20700, 20979, 20519, 20845, 20597, 21149, 21150, 20937,
-			20701, 21151, 20702, 21084, 21482, 20892, 20598, 21698, 21085, 20797, 21215, 20599, 21027, 20520, 27614, 27490,
-			25703, 27134, 20518, 27319, 25706, 28411, 21083, 27538, 25704, 27320, 20704, 22265, 21028, 6415, 20703, 26322,
-			27744, 20798, 27617, 20894, 26162, 28616, 20846, 27318, 27525, 27645, 25629, 27539, 20699, 27133, 26320, 20893,
-			27489, 26161, 27615, 20842, 21152, 26321, 25702, 22196, 20887, 20932, 19209, 27545, 25728}},
-		-- Channeler's Stone, Merlinic Shalwar, Odyssean Gauntlets, Tantalic Cape, ...
-		{label = "Reisenjima gear", ids = {
-			26326, 25843, 27138, 26240, 27495, 25644, 27139, 26172, 25643, 22197, 27494, 26017, 27140, 25841, 26327, 25840,
-			27496, 27141, 26241, 26173, 25842, 27497, 27142, 27546, 25641, 27498, 26018, 25640, 25844, 22270, 22198, 25642,
-			21854, 20579, 27547, 20505, 21804, 26174, 22113, 20677, 26019, 21904, 22271, 21021, 21686, 21746, 21072, 26242,
-			21754, 22054, 26328, 26175, 25719, 25716, 26243, 26020, 25720, 22199, 25717, 26244, 25718, 26329}},
-		-- Composer's Mitts, Composer's Sabots, Misanthropy, Sangoma, ...
-		{label = "Reisenjima HELM gear", ids = {
-			27143, 27499, 20889, 20592, 25854, 25760, 20506, 25721, 21022, 21905, 21073, 25655, 21687, 22055, 25730, 25920,
-			25921, 25656, 21747, 22114, 20678, 22056, 21855, 25922, 21755, 25761, 22119, 25731}},
+	{name = "Escha - Zi'Tah", groups = {
+		-- Naga Tekko, Pursuer's Gaiters, Clemency Grip, Eschite Helm
+		{label = "T1 Wepwawet", ids = {
+			27099, 27461, 21413, 26791}},
+		-- Eschite Breast., Naga Hakama, Psycloth Tiara, Seraphic Ampulla
+		{label = "T1 Lustful Lydia", ids = {
+			26947, 27284, 26796, 22250}},
+		-- Eschite Gauntlets, Psycloth Vest, Naga Kyahan, Marked Gorget
+		{label = "T1 Aglaophotis", ids = {
+			27097, 26952, 27459, 27512}},
+		-- Eschite Cuisses, Psycloth Manillas, Mendi. Earring, Rawhide Mask
+		{label = "T1 Tangata Manu", ids = {
+			27282, 27102, 28474, 26794}},
+		-- Overbearing Ring, Psycloth Lappas, Rawhide Vest, Eschite Greaves
+		{label = "T1 Vidala", ids = {
+			27552, 27287, 26950, 27457}},
+		-- Psycloth Boots, Despair Helm, Disperser's Cape, Rawhide Gloves
+		{label = "T1 Gestalt", ids = {
+			27462, 26792, 27606, 27100}},
+		-- Lucidity Sash, Despair Mail, Vanya Hood, Rawhide Trousers
+		{label = "T1 Angrboda", ids = {
+			28416, 26948, 26797, 27285}},
+		-- Vanya Robe, Despair Fin. Gaunt., Rawhide Boots, Willpower Grip
+		{label = "T1 Cunnast", ids = {
+			26953, 27098, 27460, 21414}},
+		-- Pursuer's Beret, Vanya Cuffs, Despair Cuisses, Grenade Core
+		{label = "T1 Revetaur", ids = {
+			26795, 27103, 27283, 22251}},
+		-- Despair Greaves, Subtlety Spec., Pursuer's Doublet, Vanya Slops
+		{label = "T1 Ferrodon", ids = {
+			27458, 27513, 26951, 27288}},
+		-- Pursuer's Cuffs, Naga Somen, Vanya Clogs, Infused Earring
+		{label = "T1 Gulltop", ids = {
+			27101, 26793, 27463, 28475}},
+		-- Resonance Ring, Pursuer's Pants, Naga Samue
+		{label = "T1 Vyala", ids = {
+			27553, 27286, 26949}},
+		-- Nibiru Sainti, Nibiru Bow, Nibiru Sickle, Thauma. Cape
+		{label = "T2 Ionos", ids = {
+			20524, 21216, 20895, 27607}},
+		-- Nibiru Knife, Nibiru Lance, Nibiru Gun, Sinew Belt
+		{label = "T2 Sensual Sandy", ids = {
+			20600, 20939, 21273, 28417}},
+		-- Nibiru Blade, Calamitous Earring, Mijin, Nibiru Shield
+		{label = "T2 Nosoi", ids = {
+			20710, 28476, 20983, 27642}},
+		-- Purity Ring, Nibiru Faussar, Nibiru Harp, Sensui
+		{label = "T2 Brittlis", ids = {
+			27554, 21699, 21399, 21031}},
+		-- Nibiru Tabar, Nibiru Cudgel, Forefathers' Grip
+		{label = "T2 Kamohoalii", ids = {
+			20801, 21092, 21415}},
+		-- Nibiru Chopper, Nibiru Staff, Sapience Orb
+		{label = "T2 Umdhlebi", ids = {
+			20848, 21156, 22252}},
+		-- Penetrating Cape, Sweller's Harness, Router, Shrieker's Cuffs
+		{label = "T3 Fleetstalker", ids = {
+			27605, 26958, 20847, 27104}},
+		-- Inspirited Boots, Doyen Pants, Dampener's Torque, Annealed Lance
+		{label = "T3 Shockmaw", ids = {
+			27464, 27289, 27511, 20938}},
+		-- Onca Suit, Eschan Stone, Skormoth Mask, Chastisers
+		{label = "T3 Urmahlullu", ids = {
+			26963, 28415, 27783, 20523}},
+		-- Hermetic Earring, Annoint. Kalasiris
+		{label = "T3 Alpluachra, Bucca, Puca", ids = {
+			28477, 26960}},
+		-- Falcon Eye, Kubira Meikogai
+		{label = "T3 Blazewing", ids = {
+			22253, 26959}},
+		-- Empath Necklace, Makora Meikogai
+		{label = "T3 Pazuzu", ids = {
+			27514, 26961}},
+		-- Warden's Ring, Enforcer's Harness
+		{label = "T3 Wrathare", ids = {
+			27555, 26962}},
+		-- Wingcutter, Macabre Gaunt., Kunimune, Zoar Subligar, ...
+		{label = "Other Zi'Tah NMs", ids = {
+			21349, 27993, 21034, 27230, 20806, 27636, 27409, 27560, 26714, 26872, 26942}},
+	}},
+	{name = "Escha - Ru'Aun", groups = {
+		-- Albin Bane, Reti Pendant
+		{label = "T1 Bia", ids = {
+			21390, 27521}},
+		-- Petrov Ring, Diemer Gorget
+		{label = "T1 Ruea", ids = {
+			10772, 27522}},
+		-- Giuoco Grip, Philidor Mantle
+		{label = "T1 Ma", ids = {
+			21410, 27611}},
+		-- Sokolski Mantle, Caro Necklace
+		{label = "T1 Khon", ids = {
+			27612, 27523}},
+		-- Amar Cluster, Evans Earring
+		{label = "T1 Met", ids = {
+			22262, 27534}},
+		-- Grunfeld Rope, Halasz Earring
+		{label = "T1 Khun", ids = {
+			28408, 27535}},
+		-- Porous Rope, Quarrel Mantle
+		{label = "T1 Wasserspeier", ids = {
+			28409, 27613}},
+		-- Fortified Ring, Assuage Earring
+		{label = "T1 Emputa", ids = {
+			10773, 27536}},
+		-- Ishvara Earring, Hydrocera
+		{label = "T1 Peirithoos", ids = {
+			27537, 22263}},
+		-- Balarama Grip, Vertigo Ring
+		{label = "T1 Asida", ids = {
+			21411, 10774}},
+		-- Sulla Belt, Mantoptera Eye
+		{label = "T1 Tenodera", ids = {
+			28410, 22264}},
+		-- Nodens Gorget, Evanescence Ring
+		{label = "T1 Sava Savanovic", ids = {
+			27524, 26160}},
+		-- Nixxer, Aizushintogo, Hammerfists, Instigator
+		{label = "T2 Palila", ids = {
+			20700, 20979, 20519, 20845}},
+		-- Enchufla, Espiritus, Akademos, Rhomphaia
+		{label = "T2 Hanbi", ids = {
+			20597, 21149, 21150, 20937}},
+		-- Iris, Lathi, Emissary, Queller Rod
+		{label = "T2 Yilan", ids = {
+			20701, 21151, 20702, 21084}},
+		-- Compensator, Deathbane, Shijo, Bidenhander
+		{label = "T2 Amymone", ids = {
+			21482, 20892, 20598, 21698}},
+		-- Solstice, Skullrender, Vijaya Bow
+		{label = "T2 Naphula", ids = {
+			21085, 20797, 21215}},
+		-- Kali, Ichigohitofuri, Midnights
+		{label = "T2 Kammavaca", ids = {
+			20599, 21027, 20520}},
+		-- Xucau Mantle, Tutyr Sabots, Uac Jerkin, Kurys Gloves
+		{label = "T2 Pakecet", ids = {
+			27614, 27490, 25703, 27134}},
+		-- Eshus, Obatala Subligar, Shango Robe, Yemaya Belt
+		{label = "T2 Duke Vepar", ids = {
+			20518, 27319, 25706, 28411}},
+		-- Sucellus, Lempo Earring, Abnoba Kaftan, Selvans Subligar
+		{label = "T2 Vir'ava", ids = {
+			21083, 27538, 25704, 27320}},
+		-- Deacon Sword, Elis Tome
+		{label = "T3 Ark Angel EV", ids = {
+			20704, 22265}},
+		-- Deacon Blade, Seki Sh. Pouch
+		{label = "T3 Ark Angel GK", ids = {
+			21028, 6415}},
+		-- Deacon Saber, Kerygma Belt, Lithelimb Cap
+		{label = "T3 Ark Angel HM", ids = {
+			20703, 26322, 27744}},
+		-- Deacon Tabar, Enuma Mantle
+		{label = "T3 Ark Angel MR", ids = {
+			20798, 27617}},
+		-- Deacon Scythe, Rahab Ring, Fravashi Mantle
+		{label = "T3 Ark Angel TT", ids = {
+			20894, 26162, 28616}},
+		-- Jokushunoibuki, Jokushuono, Jokushu Haidate, Jokushu Chain
+		{label = "T3 Byakko", ids = {
+			22256, 20846, 27318, 27525}},
+		-- Genmeinoibuki, Genmei Shield, Genmei Kabuto, Genmei Earring
+		{label = "T3 Genbu", ids = {
+			22257, 27645, 25629, 27539}},
+		-- Kobonoibuki, Koboto, Kobo Kote, Kobo Obi
+		{label = "T3 Seiryu", ids = {
+			22259, 20699, 27133, 26320}},
+		-- Shukuyunoibuki, Shukuyu's Scythe, Shukuyu Sune-Ate, Shukuyu Ring
+		{label = "T3 Suzaku", ids = {
+			22258, 20893, 27489, 26161}},
+		-- Reiki Cloak, Reikiono, Reikikon, Reikiko, ...
+		{label = "Kouryu", ids = {
+			27615, 20842, 21152, 20690, 26321, 25702}},
+		-- Alber Strap, Dacnomania, Habile Mazrak, Molybdosis, ...
+		{label = "Warder of Courage", ids = {
+			22196, 20887, 20932, 19209, 27545, 25728}},
+	}},
+	{name = "Reisenjima", groups = {
+		-- Channeler's Stone, Merlinic Shalwar, Odyssean Gauntlets
+		{label = "T1 Crom Dubh", ids = {
+			26326, 25843, 27138}},
+		-- Tantalic Cape, Valorous Greaves
+		{label = "T1 Golden Kist", ids = {
+			26240, 27495}},
+		-- Chironic Hat, Valorous Mitts, Begrudging Ring
+		{label = "T1 Mauve-wristed Gomberry", ids = {
+			25644, 27139, 26172}},
+		-- Merlinic Hood, Niobid Strap, Odyssean Greaves
+		{label = "T1 Dazzling Dolores", ids = {
+			25643, 22197, 27494}},
+		-- Clotharius Torque, Herculean Gloves, Valorous Hose
+		{label = "T1 Taelmoth the Diremaw", ids = {
+			26017, 27140, 25841}},
+		-- Asklepian Belt, Odyssean Cuisses, Herculean Boots
+		{label = "T1 Belphegor", ids = {
+			26327, 25840, 27496}},
+		-- Merlinic Dastanas, Scintillating Cape
+		{label = "T1 Kabandha", ids = {
+			27141, 26241}},
+		-- Apate Ring, Herculean Trousers, Merlinic Crackows
+		{label = "T1 Selkit", ids = {
+			26173, 25842, 27497}},
+		-- Chironic Gloves, Thureous Earring, Valorous Mask
+		{label = "T1 Sang Buaya", ids = {
+			27142, 27546, 25641}},
+		-- Chironic Slippers, Deino Collar, Odyssean Helm
+		{label = "T1 Sabotender Royal", ids = {
+			27498, 26018, 25640}},
+		-- Chironic Hose, Expeditious Pinion
+		{label = "T1 Zduhac", ids = {
+			25844, 22270}},
+		-- Potent Grip, Herculean Helm
+		{label = "T1 Oryx", ids = {
+			22198, 25642}},
+		-- Reienkyo, Skinflayer, Digni. Earring
+		{label = "T2 Strophadia", ids = {
+			21854, 20579, 27547}},
+		-- Condemners, Obschine, Persis Ring, Teller
+		{label = "T2 Gajasimha", ids = {
+			20505, 21804, 26174, 22113}},
+		-- Colada, Homeric Gorget, Kanaria
+		{label = "T2 Ironside", ids = {
+			20677, 26019, 21904}},
+		-- Pemphredo Tathlum, Umaru, Zulfiqar
+		{label = "T2 Sarsaok", ids = {
+			22271, 21021, 21686}},
+		-- Digirbalag, Gada, Phalangite Mantle
+		{label = "T2 Old Shuck", ids = {
+			21746, 21072, 26242}},
+		-- Aganoshe, Grioavolr, Sarissapho. Belt
+		{label = "T2 Bashmu", ids = {
+			21754, 22054, 26328}},
+		-- Hetairoi Ring, Merlinic Jubbah, Odyss. Chestplate, Perimede Cape
+		{label = "T3 Maju", ids = {
+			26175, 25719, 25716, 26243}},
+		-- Ainia Collar, Chironic Doublet, Thrace Strap, Valorous Mail
+		{label = "T3 Yakshi", ids = {
+			26020, 25720, 22199, 25717}},
+		-- Agema Cape, Herculean Vest, Luminary Sash
+		{label = "T3 Neak", ids = {
+			26244, 25718, 26329}},
+		-- Composer's Mitts, Composer's Sabots, Misanthropy, Sangoma
+		{label = "HELM Teles", ids = {
+			27143, 27499, 20889, 20592}},
+		-- Arjuna Breeches, Mrigavyadha Gloves, Suwaiyas, Vedic Coat
+		{label = "HELM Zerde", ids = {
+			25854, 25760, 20506, 25721}},
+		-- Shishio, Taka, Izcalli, Ipoca Beret
+		{label = "HELM Vinipata", ids = {
+			21022, 21905, 21073, 25655}},
+		-- Takoba, Oranyan, Nzingha Cuirass, Ahosi Leggings
+		{label = "HELM Schah", ids = {
+			21687, 22055, 25730, 25920}},
+		-- Skaoi Boots, Ynglinga Sallet, Freydis, Steinthor
+		{label = "HELM Albumen", ids = {
+			25921, 25656, 21747, 22114}},
+		-- Firangi, Gozuki Mezuki, Lembing, Navon Crackows
+		{label = "HELM Onychophora", ids = {
+			20678, 22056, 21855, 25922}},
+		-- Hodadenon, Iktomi Dastanas, Wochowsen, Sayadio's Kaftan
+		{label = "HELM Erinys", ids = {
+			21755, 25761, 22119, 25731}},
+	}},
+	{name = "Escha extras", groups = {
 		-- Eschalixir, Eschalixir +1, Ethereal Incense, Ayapec's Shell, ...
 		{label = "Upgrade items and materials", ids = {
 			9084, 9085, 9060, 9057, 4060, 3499, 4061}},

@@ -34,7 +34,10 @@ The Groups tab has a preset for each of these, split into item types:
 | Dynamis | Currency, relic armor, relic armor -1, relic capes/belts/stones, Forgotten items, boss pop items (Odious items, Fiendish Tomes) |
 | Dynamis-Divergence | Cards and medals, shards and voids, moldy weapons and necks, materials |
 | Einherjar | Einherjar abjurations, HNM abjurations, Odin gear, crate materials |
-| Escha / Reisenjima | Zi'Tah gear, Ru'Aun gear, Reisenjima gear, Reisenjima HELM gear, upgrade items, attestations and pulse cells |
+| Escha - Zi'Tah | One row per Geas Fete boss (T1, T2, T3) with that boss's drops, plus the other Zi'Tah NMs (Abyssdiver, Jester Malatrix and so on) |
+| Escha - Ru'Aun | One row per Geas Fete boss: T1, T2, the Ark Angels and the four gods (T3), Kouryu, Warder of Courage |
+| Reisenjima | One row per Geas Fete boss (T1, T2, T3) and per HELM boss (Teles, Zerde, Vinipata, Schah, Albumen, Onychophora, Erinys) |
+| Escha extras | Eschalixirs, Ethereal Incense, Ayapec's Shell, Beitetsu, Riftcinder, Riftborn Boulder; attestations and pulse cells |
 | Vagary | Materials, gear |
 | Delve | Delve I armor, weapons and accessories, boss items; Delve II gear; Airlixirs and yggzi |
 | Salvage | The level 15/25/35 armor components for each set: Ares', Skadi's, Usukane, Marduk's, Morrigan's, plus Alexandrite (cells are left out; Cellvage handles those) |
